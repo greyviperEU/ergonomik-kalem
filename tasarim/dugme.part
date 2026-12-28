@@ -1,0 +1,23 @@
+partdown 3
+part "Düğme" {
+  material "PLA"
+  color "#1f9a8a"
+  made by print(walls: 3, infill: 40)
+  or made by injection_mold, material "ABS"
+
+  use refill = part("yedek_uc.part")
+  param head_d = 7.8 mm in 7..8 mm "Düğme çapı"
+
+  // Alt ucu yedeği tutar, üst ucu düğmedir
+  sketch half on xz {
+    outline = path([0, refill.length], line([3.2 mm, refill.length]), line([3.2 mm, 95.1 mm]), line([4.4 mm, 95.1 mm]), line([4.4 mm, 101 mm]), line([3 mm, 102.4 mm]), line([3 mm, 105.6 mm]), line([4.4 mm, 107 mm]), line([4.4 mm, 120 mm]), line([head_d / 2, 120 mm]), line([head_d / 2, 132 mm]), arc([head_d / 2 - 2 mm, 134 mm], center: [head_d / 2 - 2 mm, 132 mm], way: ccw), line([0, 134 mm]))
+  }
+  body = revolve(half, axis: y)
+  // Yuvada kayan ve kilitlenen pim
+  // why: gövde yüzeyinin 0,35 mm içinde kalır, deriyi kıstırmasın
+  sketch pin_plan on xy(108.9 mm) { pin = rect(2.4 mm, 3 mm, center: [0, -4.400 mm], corner: 0.4 mm) }
+  pin = extrude(pin_plan, 2.4 mm)
+
+  frame print_bed = place(origin: [0, 0, 95.1 mm], z: [0, 0, -1])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

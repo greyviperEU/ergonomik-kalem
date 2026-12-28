@@ -1,0 +1,53 @@
+partdown 3
+part "Arka gövde" {
+  material "PLA"
+  color "#f3efe6"
+  made by print(walls: 4, infill: 100)
+  or made by injection_mold, material "ABS"
+
+  param bore_r = 4.65 mm in 4.6..4.75 mm "İç yarıçap"
+  // why: güvenlik kontrolü 0,85 mm duvarı zayıf buldu
+  param wall = 1.6 mm in 1.6..1.8 mm "Arka duvar kalınlığı"
+
+  // why: yandan zorlamada ilk kırılan yer burasıydı
+  param neck_r = 4 mm in 3.6..4.2 mm "Orta bölüm iç yarıçapı"
+
+  // Silikonla aynı hizada başlar, arkaya doğru incelir
+  sketch half on xz {
+    outline = path([bore_r, 56 mm], line([6.5 mm, 56 mm]), spline([[6.48 mm, 66 mm], [6.35 mm, 77 mm], [bore_r + wall, 88 mm]], smooth: end), line([bore_r + wall, 126 mm]), line([bore_r, 126 mm]), line([bore_r, 93.500 mm]), line([neck_r, 92.700 mm]), line([neck_r, 73 mm]), line([bore_r, 70.500 mm]))
+  }
+  body = revolve(half, axis: y)
+
+  // Tırnakların girdiği iki kanal
+  // why: +50 derece; düğmeyi kilitlemek bu geçmeyi açan yöne değil, sıkan yöne çeker
+  sketch entry_plan on xy(65.7 mm) { entry = turn(circle(r: 5.38 mm) & rect(12 mm, 3.2 mm), 50 deg) }
+  entry = cut(entry_plan, depth: 9.7 mm)
+  // Çevirince kilitleyen yan cepler; aradaki çıkıntı "tık" hissi verir
+  sketch lock_plan on xy(65.7 mm) { pocket = (circle(r: 5.38 mm) & (rect(12 mm, 3.2 mm) + turn(rect(12 mm, 3.2 mm), 25 deg) + turn(rect(12 mm, 3.2 mm), 50 deg))) - (turn(rect(12 mm, 1 mm), 25 deg) - circle(r: 5.05 mm)) }
+  lock = cut(lock_plan, depth: 3 mm)
+
+  // Düğme piminin kaydığı düz yuva
+  sketch slot_plan on xy(127 mm) { slide = rect(3 mm, 9 mm, center: [0, -4.500 mm]) }
+  slide = cut(slot_plan, depth: 19.8 mm)
+  // why: pim 1,2 mm basılınca üstte 0,4, altta 0,5 mm baskı payı kalmalı
+  // Pimin yana geçtiği yol
+  let a1 = -90 deg + 69 deg
+  let a2 = -90 deg + 31 deg
+  sketch path_plan on xy(110.5 mm) { way = polygon([[0, 0], [0, -9 mm], [9 mm * cos(-50 deg), 9 mm * sin(-50 deg)], [9 mm * cos(a1), 9 mm * sin(a1)]]) }
+  way = cut(path_plan, depth: 3.3 mm)
+  // Pimin yazarken oturduğu cep
+  sketch seat_plan on xy(111.3 mm) { seat = polygon([[0, 0], [9 mm * cos(a2), 9 mm * sin(a2)], [9 mm * cos(a1), 9 mm * sin(a1)]]) }
+  seat = cut(seat_plan, depth: 4.1 mm)
+
+  // Klips başlığının tırnakları için iki dik kanal
+  let head_r = bore_r + 0.8 mm
+  sketch head_entry_plan on xy(126 mm) { ways = (circle(r: 8 mm) - circle(r: head_r)) & turn(rect(18 mm, 3.4 mm), -45 deg) }
+  head_entry = cut(head_entry_plan, depth: 6.9 mm)
+  // Başlık çevrilince tırnaklar bu yatay kanala girer, yukarı çıkamaz
+  sketch head_lock_plan on xy(121.9 mm) { ways = ((circle(r: 8 mm) - circle(r: head_r)) & (rect(18 mm, 3.4 mm) + turn(rect(18 mm, 3.4 mm), -15 deg) + turn(rect(18 mm, 3.4 mm), -30 deg) + turn(rect(18 mm, 3.4 mm), -45 deg))) - (turn(rect(18 mm, 0.9 mm), -22.5 deg) & circle(r: head_r + 0.3 mm)) }
+  head_lock = cut(head_lock_plan, depth: 2.8 mm)
+
+  frame print_bed = place(origin: [0, 0, 126 mm], z: [0, 0, 1])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  check min_wall >= 0.8 mm
+}

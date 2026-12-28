@@ -1,0 +1,10 @@
+partdown 3
+part "Yay" {
+  material "304 stainless"
+  color "#b9bec4"
+  bought
+  designation ""
+  // rough: eski bir basmalı kalemden alınan yay varsayıldı, yazma konumunda sıkışık
+  wire = tube(along: helix(d: 4.3 mm, pitch: 0.85 mm, turns: 7.500, about: place(origin: [0, 0, 6.250 mm], z: [0, 0, 1], x: [1, 0, 0])), d: 0.35 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

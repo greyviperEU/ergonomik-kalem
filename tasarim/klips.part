@@ -1,0 +1,30 @@
+partdown 3
+part "Klips ve başlık" {
+  material "PETG"
+  color "#1f9a8a"
+  made by print(walls: 3, infill: 100)
+  or made by injection_mold, material "ABS"
+
+  param clip_w = 5 mm in 4..7 mm "Klips genişliği"
+  param clip_t = 2.2 mm in 1.6..2.6 mm "Klips kalınlığı"
+
+  // Gövdenin üstüne geçen halka; iç dudağı düğmeyi içeride tutar
+  // why: uzun kovan, gövdenin düğme yuvasıyla zayıflayan yerini sarar ve yuvayı kapatır
+  sketch half on xz {
+    outline = path([6.45 mm, 102 mm], line([7.3 mm, 102 mm]), line([7.3 mm, 116.500 mm]), line([7.6 mm, 118 mm]), line([7.6 mm, 127.500 mm]), arc([6.1 mm, 129 mm], center: [6.1 mm, 127.500 mm], way: ccw), line([4.15 mm, 129 mm]), line([4.15 mm, 126.2 mm]), line([6.45 mm, 126.2 mm]))
+  }
+  ring_body = revolve(half, axis: y)
+  // Gövdedeki kanala girip çevrilince kilitlenen iki tırnak
+  // why: yapıştırıcı bıraksa bile başlık ve düğme yerinde kalsın
+  sketch lug_plan on xy(119.5 mm) { lugs = (circle(r: 6.8 mm) & rect(16 mm, 3 mm)) - circle(r: 5.6 mm) }
+  lugs = extrude(lug_plan, 2 mm)
+  // Cebe takılan esnek kol
+  sketch arm_plan on yz {
+    arm = path([6.8 mm, 117 mm], line([6.8 mm, 127 mm]), line([8.8 mm, 127 mm]), arc([8.6 mm + clip_t, 124.8 mm], radius: 2.2 mm, way: cw), line([8.6 mm + clip_t, 89 mm]), line([8.6 mm, 88 mm]), line([6.7 mm, 90 mm]), line([6.7 mm, 91.500 mm]), line([8.6 mm, 94.500 mm]), line([8.6 mm, 111 mm]), arc([6.8 mm, 117 mm], radius: 7 mm, way: ccw))
+  }
+  arm = extrude(arm_plan, clip_w, both: true)
+  arm_soft = fillet(edges(arm.side(arm.seg[4]), arm.start + arm.end), 0.6 mm)
+  // why: kol tablada yatarsa katmanlar boyunca uzanır, daha dayanıklı olur
+  frame print_bed = place(origin: [0, 8.6 mm + clip_t, 107 mm], z: [0, 1, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

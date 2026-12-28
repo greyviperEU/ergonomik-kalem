@@ -1,0 +1,18 @@
+partdown 3
+part "Silikon tutuş" {
+  material "Silicone" (density: 1150 kg/m3)
+  color "#f0745c"
+  bought
+  designation "Silikon hortum, iç 9 x dış 13 mm, 40 mm"
+  or made by cast
+
+  use front = part("on_govde.part")
+  param wall = 2 mm in 1.5..2.3 mm "Silikon kalınlığı"
+  let r_low = front.core_d / 2 + front.core_flare / 2
+  let r_high = front.core_d / 2
+
+  // Konik çekirdeğe geçince uca doğru genişler
+  sketch half on xz { outline = polygon([[r_low, 16 mm], [r_low + wall, 16 mm], [r_high + wall, 56 mm], [r_high, 56 mm]]) }
+  tube_body = revolve(half, axis: y)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
